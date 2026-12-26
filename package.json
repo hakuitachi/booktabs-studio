@@ -1,0 +1,148 @@
+{
+  "name": "booktabs-studio",
+  "displayName": "Booktabs Studio — Publication-Grade LaTeX Tables",
+  "description": "100% local offline LaTeX table studio for NeurIPS, ICML, CVPR & IEEE papers: CSV/Markdown/JSON to booktabs + siunitx, ablation bold/underline auto-highlighting, workspace table audit & batch export.",
+  "version": "0.1.0",
+  "publisher": "draftledger",
+  "pricing": "Free",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Formatters",
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "latex",
+    "booktabs",
+    "siunitx",
+    "tables",
+    "csv",
+    "markdown",
+    "neurips",
+    "icml",
+    "cvpr",
+    "ieee",
+    "academic",
+    "research",
+    "ablation"
+  ],
+  "activationEvents": [
+    "onLanguage:latex",
+    "onLanguage:csv",
+    "onLanguage:markdown",
+    "workspaceContains:**/*.tex"
+  ],
+  "main": "./bundle/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "booktabsStudio.convertToBooktabs",
+        "title": "Booktabs Studio: Convert CSV / Markdown / JSON to booktabs LaTeX"
+      },
+      {
+        "command": "booktabsStudio.formatLatexTable",
+        "title": "Booktabs Studio: Format & Align LaTeX Tabular (Upgrade \\hline)"
+      },
+      {
+        "command": "booktabsStudio.convertAblationPro",
+        "title": "Booktabs Studio: Convert with Ablation Bold/Underline & siunitx (Pro)"
+      },
+      {
+        "command": "booktabsStudio.auditWorkspaceTables",
+        "title": "Booktabs Studio: Audit Workspace .tex Tables (Pro)"
+      },
+      {
+        "command": "booktabsStudio.batchExportTables",
+        "title": "Booktabs Studio: Batch Export Folder to tables/*.tex (Pro)"
+      },
+      {
+        "command": "booktabsStudio.exportAuditReport",
+        "title": "Booktabs Studio: Export Table Audit Report (Pro)"
+      },
+      {
+        "command": "booktabsStudio.activateLicense",
+        "title": "Booktabs Studio: Activate Pro License"
+      },
+      {
+        "command": "booktabsStudio.checkLicenseStatus",
+        "title": "Booktabs Studio: Check License Status"
+      },
+      {
+        "command": "booktabsStudio.deactivateLicense",
+        "title": "Booktabs Studio: Deactivate Pro License on This Device"
+      }
+    ],
+    "configuration": {
+      "title": "Booktabs Studio",
+      "properties": {
+        "booktabsStudio.wrapTableEnv": {
+          "type": "boolean",
+          "default": true,
+          "description": "Wrap generated tabular in a top-captioned \\begin{table}[t] ... \\end{table} environment."
+        },
+        "booktabsStudio.twoColumn": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use \\begin{table*}[t] for two-column NeurIPS/CVPR/IEEE layouts."
+        },
+        "booktabsStudio.upgradeHlineOnFormat": {
+          "type": "boolean",
+          "default": true,
+          "description": "Upgrade legacy \\hline rules to \\toprule / \\midrule / \\bottomrule when formatting existing LaTeX tables."
+        },
+        "booktabsStudio.creem.productId": {
+          "type": "string",
+          "default": "prod_5mzvcxKSQvxVbeicZbp8so",
+          "description": "Creem Live Pro Product ID for Booktabs Studio."
+        },
+        "booktabsStudio.creem.checkoutUrl": {
+          "type": "string",
+          "default": "https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so",
+          "description": "External Creem checkout URL for Booktabs Studio Pro ($19 one-time)."
+        },
+        "booktabsStudio.creem.apiBaseUrl": {
+          "type": "string",
+          "default": "https://api.creem.io",
+          "description": "Creem License Client API base URL."
+        },
+        "booktabsStudio.dev.allowLocalTestLicense": {
+          "type": "boolean",
+          "default": false,
+          "description": "Developer/QA only: accept the local offline test license key. Must remain false in production."
+        }
+      }
+    },
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceLangId == latex",
+          "command": "booktabsStudio.formatLatexTable",
+          "group": "navigation"
+        },
+        {
+          "when": "resourceLangId == csv || resourceLangId == markdown",
+          "command": "booktabsStudio.convertToBooktabs",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/unit.test.ts",
+    "package": "npx @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.2",
+    "esbuild": "^0.24.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,317 @@
+import * as fs from "node:fs";
+import * as path from "node:path";
+import * as vscode from "vscode";
+import { LicenseManager, LicenseStatusReport } from "./license/licenseManager";
+import { auditWorkspaceTables } from "./table/auditor";
+import {
+  batchExportTables,
+  renderAuditReportJson,
+  renderAuditReportMarkdown,
+} from "./table/batch";
+import { convertToBooktabs } from "./table/converter";
+import { formatLatexTables } from "./table/formatter";
+import { parseTable } from "./table/parser";
+import { TableAuditReport } from "./table/types";
+
+let diagnosticCollection: vscode.DiagnosticCollection;
+let statusBarItem: vscode.StatusBarItem;
+let licenseManager: LicenseManager;
+let lastAuditReport: TableAuditReport | null = null;
+
+function getCreemConfig() {
+  const cfg = vscode.workspace.getConfiguration("booktabsStudio");
+  return {
+    expectedProductId: cfg.get<string>("creem.productId", "prod_5mzvcxKSQvxVbeicZbp8so"),
+    checkoutUrl: cfg.get<string>(
+      "creem.checkoutUrl",
+      "https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so"
+    ),
+    apiBaseUrl: cfg.get<string>("creem.apiBaseUrl", "https://api.creem.io"),
+    allowLocalTestLicense: cfg.get<boolean>("dev.allowLocalTestLicense", false),
+  };
+}
+
+function getTableConfig() {
+  const cfg = vscode.workspace.getConfiguration("booktabsStudio");
+  return {
+    wrapTable: cfg.get<boolean>("wrapTableEnv", true),
+    twoColumn: cfg.get<boolean>("twoColumn", false),
+    upgradeHline: cfg.get<boolean>("upgradeHlineOnFormat", true),
+  };
+}
+
+async function ensurePro(featureName: string): Promise<boolean> {
+  const status = await licenseManager.checkStatus(false);
+  if (status.isPro) return true;
+
+  const creemCfg = getCreemConfig();
+  const choice = await vscode.window.showInformationMessage(
+    `${featureName} requires Booktabs Studio Pro ($19 one-time). Activate a Creem license key or get Pro.`,
+    "Activate License",
+    "Get Pro ($19)"
+  );
+
+  if (choice === "Activate License") {
+    await runActivateLicense();
+    const after = await licenseManager.checkStatus(false);
+    return after.isPro;
+  }
+  if (choice === "Get Pro ($19)") {
+    await vscode.env.openExternal(vscode.Uri.parse(creemCfg.checkoutUrl));
+  }
+  return false;
+}
+
+async function runActivateLicense(): Promise<void> {
+  const key = await vscode.window.showInputBox({
+    prompt: "Enter your Booktabs Studio Pro license key from Creem",
+    placeHolder: "XXXX-XXXX-XXXX-XXXX",
+    ignoreFocusOut: true,
+    password: true,
+  });
+  if (!key) return;
+
+  const res: LicenseStatusReport = await vscode.window.withProgress(
+    {
+      location: vscode.ProgressLocation.Notification,
+      title: "Activating Booktabs Studio Pro license...",
+    },
+    () => licenseManager.activate(key)
+  );
+
+  if (res.isPro) {
+    vscode.window.showInformationMessage(`Booktabs Studio: ${res.message}`);
+  } else {
+    vscode.window.showErrorMessage(`Booktabs Studio: ${res.message}`);
+  }
+  await refreshStatusBar();
+}
+
+async function refreshStatusBar(): Promise<void> {
+  const status = await licenseManager.checkStatus(false);
+  if (lastAuditReport) {
+    statusBarItem.text = `$(table) Booktabs ${status.isPro ? "Pro" : "Free"} · ${lastAuditReport.score}/100`;
+    statusBarItem.tooltip = `${lastAuditReport.tablesFound} tables, ${lastAuditReport.counts.error} errors, ${lastAuditReport.counts.warning} warnings`;
+  } else {
+    statusBarItem.text = `$(table) Booktabs ${status.isPro ? "Pro" : "Free"}`;
+    statusBarItem.tooltip = status.message;
+  }
+  statusBarItem.show();
+}
+
+async function convertActiveInput(proMode: boolean): Promise<void> {
+  const editor = vscode.window.activeTextEditor;
+  if (!editor) {
+    vscode.window.showWarningMessage("Open a CSV, TSV, Markdown, or JSON table file first.");
+    return;
+  }
+
+  const selection = editor.selection;
+  const raw = selection.isEmpty
+    ? editor.document.getText()
+    : editor.document.getText(selection);
+  const sourceName = path.basename(editor.document.fileName);
+
+  try {
+    const parsed = parseTable(raw, { sourceName });
+    const tableCfg = getTableConfig();
+    const result = convertToBooktabs(parsed, {
+      wrapTable: tableCfg.wrapTable,
+      twoColumn: tableCfg.twoColumn,
+      ablationHighlight: proMode,
+      useSiunitx: proMode,
+    });
+
+    const doc = await vscode.workspace.openTextDocument({
+      language: "latex",
+      content: result.latex,
+    });
+    await vscode.window.showTextDocument(doc, vscode.ViewColumn.Beside);
+    vscode.window.showInformationMessage(
+      proMode
+        ? `Booktabs Studio Pro: Converted ${parsed.rows.length}×${parsed.headers.length} table (${result.highlightedCells.length} ablation highlights, siunitx aligned).`
+        : `Booktabs Studio: Converted ${parsed.rows.length}×${parsed.headers.length} table to booktabs LaTeX.`
+    );
+  } catch (err) {
+    vscode.window.showErrorMessage(
+      `Booktabs Studio conversion failed: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+}
+
+async function formatActiveLatex(): Promise<void> {
+  const editor = vscode.window.activeTextEditor;
+  if (!editor) {
+    vscode.window.showWarningMessage("Open a .tex file first.");
+    return;
+  }
+
+  const tableCfg = getTableConfig();
+  const selection = editor.selection;
+  const targetRange = selection.isEmpty
+    ? new vscode.Range(
+        editor.document.positionAt(0),
+        editor.document.positionAt(editor.document.getText().length)
+      )
+    : selection;
+  const raw = editor.document.getText(targetRange);
+
+  const res = formatLatexTables(raw, { upgradeHline: tableCfg.upgradeHline });
+  if (res.tablesFormatted === 0) {
+    vscode.window.showInformationMessage("No \\begin{tabular} blocks found to format.");
+    return;
+  }
+
+  await editor.edit((eb) => eb.replace(targetRange, res.text));
+  vscode.window.showInformationMessage(
+    `Booktabs Studio: Formatted ${res.tablesFormatted} table(s)` +
+      (res.hlinesUpgraded > 0 ? ` and upgraded ${res.hlinesUpgraded} \\hline rule(s).` : ".")
+  );
+}
+
+async function runWorkspaceAudit(): Promise<void> {
+  if (!(await ensurePro("Workspace Table Typography Audit"))) return;
+
+  const folders = vscode.workspace.workspaceFolders;
+  if (!folders || folders.length === 0) {
+    vscode.window.showWarningMessage("Open a workspace folder containing .tex files first.");
+    return;
+  }
+
+  const root = folders[0].uri.fsPath;
+  const report = auditWorkspaceTables(root);
+  lastAuditReport = report;
+
+  diagnosticCollection.clear();
+  const byFile = new Map<string, vscode.Diagnostic[]>();
+
+  for (const issue of report.issues) {
+    const abs = path.join(root, issue.file);
+    const lineIdx = Math.max(0, issue.line - 1);
+    const colIdx = Math.max(0, issue.column - 1);
+    const sev =
+      issue.severity === "error"
+        ? vscode.DiagnosticSeverity.Error
+        : issue.severity === "warning"
+          ? vscode.DiagnosticSeverity.Warning
+          : vscode.DiagnosticSeverity.Information;
+    const diag = new vscode.Diagnostic(
+      new vscode.Range(lineIdx, colIdx, lineIdx, colIdx + 12),
+      `${issue.message} ${issue.suggestion}`,
+      sev
+    );
+    diag.source = "Booktabs Studio";
+    diag.code = issue.code;
+    const list = byFile.get(abs) || [];
+    list.push(diag);
+    byFile.set(abs, list);
+  }
+
+  for (const [abs, diags] of byFile.entries()) {
+    diagnosticCollection.set(vscode.Uri.file(abs), diags);
+  }
+
+  await refreshStatusBar();
+  vscode.window.showInformationMessage(
+    `Booktabs Studio Audit: ${report.tablesFound} table(s) in ${report.scannedFiles} file(s) · Score ${report.score}/100 (${report.counts.error}E / ${report.counts.warning}W / ${report.counts.info}I).`
+  );
+}
+
+async function runBatchExport(): Promise<void> {
+  if (!(await ensurePro("One-Click Batch Table Export"))) return;
+
+  const picked = await vscode.window.showOpenDialog({
+    canSelectFiles: false,
+    canSelectFolders: true,
+    canSelectMany: false,
+    openLabel: "Select Folder of CSV / Markdown / JSON Tables",
+  });
+  if (!picked || picked.length === 0) return;
+
+  const inputDir = picked[0].fsPath;
+  const outputDir = path.join(inputDir, "tables");
+  const tableCfg = getTableConfig();
+
+  const res = batchExportTables(inputDir, outputDir, {
+    wrapTable: tableCfg.wrapTable,
+    twoColumn: tableCfg.twoColumn,
+    ablationHighlight: true,
+    useSiunitx: true,
+  });
+
+  vscode.window.showInformationMessage(
+    `Booktabs Studio Pro: Exported ${res.exported.length} table(s) to ${outputDir}` +
+      (res.skipped.length > 0 ? ` (${res.skipped.length} skipped).` : ".")
+  );
+}
+
+async function runExportAuditReport(): Promise<void> {
+  if (!(await ensurePro("Export Table Audit Report"))) return;
+
+  const folders = vscode.workspace.workspaceFolders;
+  if (!folders || folders.length === 0) {
+    vscode.window.showWarningMessage("Open a workspace folder first.");
+    return;
+  }
+
+  const root = folders[0].uri.fsPath;
+  const report = lastAuditReport ?? auditWorkspaceTables(root);
+  lastAuditReport = report;
+
+  const mdPath = path.join(root, "booktabs-audit-report.md");
+  const jsonPath = path.join(root, "booktabs-audit-report.json");
+  fs.writeFileSync(mdPath, renderAuditReportMarkdown(report), "utf8");
+  fs.writeFileSync(jsonPath, renderAuditReportJson(report), "utf8");
+
+  const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(mdPath));
+  await vscode.window.showTextDocument(doc);
+  vscode.window.showInformationMessage(
+    "Booktabs Studio Pro: Exported booktabs-audit-report.md and booktabs-audit-report.json."
+  );
+}
+
+export function activate(context: vscode.ExtensionContext): void {
+  diagnosticCollection = vscode.languages.createDiagnosticCollection("booktabsStudio");
+  statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 90);
+  statusBarItem.command = "booktabsStudio.auditWorkspaceTables";
+
+  licenseManager = new LicenseManager({
+    secrets: context.secrets,
+    state: context.globalState,
+    getConfig: getCreemConfig,
+  });
+
+  context.subscriptions.push(
+    diagnosticCollection,
+    statusBarItem,
+    vscode.commands.registerCommand("booktabsStudio.convertToBooktabs", () =>
+      convertActiveInput(false)
+    ),
+    vscode.commands.registerCommand("booktabsStudio.formatLatexTable", formatActiveLatex),
+    vscode.commands.registerCommand("booktabsStudio.convertAblationPro", async () => {
+      if (!(await ensurePro("ML Ablation Auto-Highlight & siunitx Alignment"))) return;
+      await convertActiveInput(true);
+    }),
+    vscode.commands.registerCommand("booktabsStudio.auditWorkspaceTables", runWorkspaceAudit),
+    vscode.commands.registerCommand("booktabsStudio.batchExportTables", runBatchExport),
+    vscode.commands.registerCommand("booktabsStudio.exportAuditReport", runExportAuditReport),
+    vscode.commands.registerCommand("booktabsStudio.activateLicense", runActivateLicense),
+    vscode.commands.registerCommand("booktabsStudio.checkLicenseStatus", async () => {
+      const st = await licenseManager.checkStatus(true);
+      vscode.window.showInformationMessage(`Booktabs Studio License: ${st.message}`);
+      await refreshStatusBar();
+    }),
+    vscode.commands.registerCommand("booktabsStudio.deactivateLicense", async () => {
+      const res = await licenseManager.deactivate();
+      vscode.window.showInformationMessage(`Booktabs Studio: ${res.message}`);
+      await refreshStatusBar();
+    })
+  );
+
+  void refreshStatusBar();
+}
+
+export function deactivate(): void {
+  diagnosticCollection?.dispose();
+  statusBarItem?.dispose();
+}

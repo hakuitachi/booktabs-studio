@@ -1,0 +1,25 @@
+![Booktabs Studio — CSV, Markdown & JSON to Publication-Grade LaTeX Tables](docs/images/01-cover.png)
+
+[![Open VSX Version](https://img.shields.io/open-vsx/v/draftledger/booktabs-studio?color=2563eb&label=Open%20VSX)](https://open-vsx.org/extension/draftledger/booktabs-studio)
+[![Open VSX Downloads](https://img.shields.io/open-vsx/dt/draftledger/booktabs-studio?color=059669&label=Installs)](https://open-vsx.org/extension/draftledger/booktabs-studio)
+
+# Booktabs Studio — Publication-Grade LaTeX Tables
+
+**100% local offline VS Code & Cursor extension** built for **NeurIPS, ICML, CVPR, and IEEE** papers. Turn CSV, TSV, Markdown, and JSON experiment logs into clean `booktabs` + `siunitx` LaTeX tables in one click — **zero table data or `.tex` content ever leaves your machine**.
+
+## Free Core (Unlimited Single-Table Workflow)
+- **CSV / TSV / Markdown / JSON → `booktabs` LaTeX**: Generates `\toprule`, `\midrule`, `\bottomrule`, top-captioned `table` / `table*` environments, and automatic LaTeX special-character escaping (`%`, `_`, `&`, `#`, `↑`, `↓`, `±`).
+- **Real-Time LaTeX `tabular` Formatter**: Aligns `&` column delimiters vertically and optionally upgrades legacy `\hline` rules to `\toprule` / `\midrule` / `\bottomrule`.
+
+## Pro ($19 One-Time via Creem License Key)
+- **ML Ablation Auto-Highlighting**: Automatically bolds best (`\textbf` / `\bfseries`) and underlines second-best (`\underline`) metrics per column, honoring `↑` / `↓` header hints and `mean ± std` uncertainty cells.
+- **Multi-Column `siunitx` Decimal-Point Alignment**: Infers exact `S[table-format=X.Y]` / `S[table-format=X.Y(Z)]` specs and wraps non-numeric headers/placeholders in `{...}`.
+- **Workspace-Wide `.tex` Table Typography Audit**: Flags vertical rules `|`, legacy `\hline` / `\cline`, missing `\caption` or `\label`, bottom-placed table captions, inconsistent decimal places, unescaped `%` / `_`, and unscaled wide tables (≥8 columns).
+- **One-Click Batch Folder Export & Audit Reports**: Batch-converts a folder of CSV / Markdown / JSON logs into `tables/*.tex` files ready for `\input{tables/...}`, plus Markdown and JSON audit reports.
+
+- **Get Pro ($19 one-time, up to 3 devices)**: https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so
+- **Privacy Policy**: https://draftledger.store/privacy/booktabs-studio
+
+## Privacy & Security
+- **100% local offline table parsing, formatting, and auditing**.
+- Network access occurs **only** if you activate a Pro license key via Creem's public client license API (`/v1/client/licenses/*`, no bundled API key, 24h cache, 7-day offline grace period).
