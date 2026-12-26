@@ -18,6 +18,7 @@
 - **One-Click Batch Folder Export & Audit Reports**: Batch-converts a folder of CSV / Markdown / JSON logs into `tables/*.tex` files ready for `\input{tables/...}`, plus Markdown and JSON audit reports.
 
 - **Get Pro ($19 one-time, up to 3 devices)**: https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so
+- **Product Page**: https://draftledger.store/products/booktabs-studio
 - **Privacy Policy**: https://draftledger.store/privacy/booktabs-studio
 
 ## Privacy & Security
