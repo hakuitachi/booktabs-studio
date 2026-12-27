@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 (2026-12-27)
+
+- Free conversion still has no row or column limit. The free result notice and footer now say the full table was converted, and describe Pro extras as ablation highlights and siunitx alignment rather than wording that could be read as withheld rows or columns.
+
 ## 0.1.2 (2026-12-27)
 - Added a 4-step Getting Started walkthrough (open a table, first local conversion, Pro capabilities, Unlock Pro). It never opens on startup; use the Walkthrough panel or **Booktabs Studio: Open Getting Started Walkthrough**.
 - Free conversion output ends with one LaTeX comment line counting the ablation highlights and siunitx columns available in Pro, plus Unlock Pro ($19). Free result notices and Pro prompts quantify Pro-only items.

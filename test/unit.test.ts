@@ -406,7 +406,7 @@ test("8. Production defaults & zero network calls in table engine modules", () =
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
   assert.equal(pkg.publisher, "draftledger");
   assert.equal(pkg.name, "booktabs-studio");
-  assert.equal(pkg.version, "0.1.6");
+  assert.equal(pkg.version, "0.1.7");
   assert.equal(
     pkg.contributes.configuration.properties["booktabsStudio.dev.allowLocalTestLicense"].default,
     false
@@ -526,15 +526,16 @@ test("11. Quantified free footer and Pro prompts", async () => {
   const footer = freeConversionFooter(opp);
   assert.equal(footer.split("\n").length, 1);
   assert.ok(footer.startsWith("% "), "footer is a LaTeX comment");
-  assert.match(footer, /4 more ablation highlights and 2 siunitx columns available in Pro/);
+  assert.match(footer, /Pro adds 4 ablation highlights and siunitx alignment for 2 numeric columns/);
   assert.match(footer, /Unlock Pro \(\$19\)/);
 
   const notice = freeConversionNotice(3, 3, opp);
-  assert.match(notice, /4 more ablation highlights/);
+  assert.match(notice, /Converted the full 3×3 table \(all rows and columns\)/);
+  assert.match(notice, /Pro adds 4 ablation highlights/);
   assert.match(notice, /Unlock Pro \(\$19\)/);
 
   const none = freeConversionFooter({ ablationHighlights: 0, siunitxColumns: 0 });
-  assert.match(none, /workspace audit and batch export available in Pro/);
+  assert.match(none, /Pro adds workspace audit and batch export/);
 
   const tex = String.raw`\begin{tabular}{|l|c|r|}
 \hline
@@ -548,7 +549,7 @@ A & B & C \\
   assert.match(auditGateMessage(3, 7), /7 table issues in 3 tables available in Pro · Unlock Pro \(\$19\)/);
   assert.match(auditGateMessage(1, 1), /1 table issue in 1 table available in Pro/);
   assert.match(batchGateMessage(5), /5 table files in this workspace available in Pro/);
-  assert.match(ablationGateMessage(opp), /4 more ablation highlights/);
+  assert.match(ablationGateMessage(opp), /Pro adds 4 ablation highlights/);
 
   // Free conversion itself stays unchanged apart from the appended comment.
   const free = convertToBooktabs(parsed, { ablationHighlight: false, useSiunitx: false });

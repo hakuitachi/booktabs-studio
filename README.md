@@ -11,6 +11,7 @@
 | Feature | Free | Pro ($19 one-time) |
 |---|---|---|
 | CSV / TSV / Markdown / JSON → `booktabs` LaTeX, escaping, and `\hline` upgrade | Unlimited | Unlimited |
+| Table size on the free tier | No row or column limit: every row and column is converted | Same |
 | Ablation best / second-best highlighting, `siunitx` alignment, workspace audit, and batch export | — | Included |
 
 **100% local offline VS Code & Cursor extension** built for **NeurIPS, ICML, CVPR, and IEEE** papers. Turn CSV, TSV, Markdown, and JSON experiment logs into clean `booktabs` + `siunitx` LaTeX tables in one click — **zero table data or `.tex` content ever leaves your machine**.

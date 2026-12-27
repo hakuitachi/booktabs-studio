@@ -35,15 +35,15 @@ export function countProOpportunities(table: ParsedTable): ProOpportunity {
 export function describeProOpportunity(opp: ProOpportunity): string {
   const parts: string[] = [];
   if (opp.ablationHighlights > 0) {
-    parts.push(`${plural(opp.ablationHighlights, "more ablation highlight", "more ablation highlights")}`);
+    parts.push(`${plural(opp.ablationHighlights, "ablation highlight", "ablation highlights")}`);
   }
   if (opp.siunitxColumns > 0) {
-    parts.push(`${plural(opp.siunitxColumns, "siunitx column", "siunitx columns")}`);
+    parts.push(`siunitx alignment for ${plural(opp.siunitxColumns, "numeric column", "numeric columns")}`);
   }
   if (parts.length === 0) {
-    return "workspace audit and batch export available in Pro";
+    return "Pro adds workspace audit and batch export";
   }
-  return `${parts.join(" and ")} available in Pro`;
+  return `Pro adds ${parts.join(" and ")}`;
 }
 
 /** One LaTeX comment line appended to the end of a free conversion. */
@@ -53,7 +53,7 @@ export function freeConversionFooter(opp: ProOpportunity): string {
 
 /** Notification text shown after a free conversion (user-initiated only). */
 export function freeConversionNotice(rows: number, cols: number, opp: ProOpportunity): string {
-  return `Booktabs Studio: Converted ${rows}×${cols} table to booktabs LaTeX. ${capitalize(describeProOpportunity(opp))} · ${UNLOCK_PRO_LABEL}.`;
+  return `Booktabs Studio: Converted the full ${rows}×${cols} table (all rows and columns) to booktabs LaTeX. ${capitalize(describeProOpportunity(opp))} · ${UNLOCK_PRO_LABEL}.`;
 }
 
 /** Notification text shown after formatting existing LaTeX tables. */

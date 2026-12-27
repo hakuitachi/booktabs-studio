@@ -1,6 +1,6 @@
 # Review Pro capabilities
 
-After a free conversion, the generated LaTeX ends with one comment line that counts what Pro would add for that table, for example the number of ablation highlights and numeric `siunitx` columns.
+The free conversion includes every row and every column; there is no table-size limit. After a free conversion, the generated LaTeX ends with one comment line that counts what Pro would add for that table, for example the number of ablation highlights and numeric `siunitx` columns.
 
 Pro ($19 one-time) adds:
 
