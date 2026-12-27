@@ -1,8 +1,8 @@
 {
   "name": "booktabs-studio",
-  "displayName": "Booktabs Studio — Publication-Grade LaTeX Tables",
+  "displayName": "Booktabs Studio \u2014 Publication-Grade LaTeX Tables",
   "description": "100% local offline LaTeX table studio for NeurIPS, ICML, CVPR & IEEE papers: CSV/Markdown/JSON to booktabs + siunitx, ablation bold/underline auto-highlighting, workspace table audit & batch export.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "draftledger",
   "pricing": "Free",
   "license": "MIT",
@@ -62,6 +62,10 @@
       {
         "command": "booktabsStudio.exportAuditReport",
         "title": "Booktabs Studio: Export Table Audit Report (Pro)"
+      },
+      {
+        "command": "booktabsStudio.unlockPro",
+        "title": "Booktabs Studio: Unlock Pro ($19)"
       },
       {
         "command": "booktabsStudio.activateLicense",
@@ -144,5 +148,9 @@
     "esbuild": "^0.24.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hakuitachi/booktabs-studio.git"
   }
 }

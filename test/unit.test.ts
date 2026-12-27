@@ -405,7 +405,7 @@ test("8. Production defaults & zero network calls in table engine modules", () =
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
   assert.equal(pkg.publisher, "draftledger");
   assert.equal(pkg.name, "booktabs-studio");
-  assert.equal(pkg.version, "0.1.0");
+  assert.equal(pkg.version, "0.1.1");
   assert.equal(
     pkg.contributes.configuration.properties["booktabsStudio.dev.allowLocalTestLicense"].default,
     false

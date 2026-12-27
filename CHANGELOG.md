@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (2026-12-27)
+- README first screen now shows the demo image, a Free vs. Pro ($19 one-time) comparison, and a clickable Unlock Pro checkout link.
+- Command Palette and the Free status bar add a non-nagging **Unlock Pro ($19)** entry that opens the Creem checkout. License activation is unchanged.
+
 ## 0.1.0 (2026-12-26)
 - Initial release of Booktabs Studio (`draftledger.booktabs-studio`).
 - Free: CSV / TSV / Markdown / JSON to publication-grade `booktabs` LaTeX, special-character escaping, and real-time LaTeX `tabular` formatter with `\hline` upgrade.

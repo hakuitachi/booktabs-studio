@@ -48,7 +48,7 @@ async function ensurePro(featureName: string): Promise<boolean> {
   const choice = await vscode.window.showInformationMessage(
     `${featureName} requires Booktabs Studio Pro ($19 one-time). Activate a Creem license key or get Pro.`,
     "Activate License",
-    "Get Pro ($19)"
+    "Unlock Pro ($19)"
   );
 
   if (choice === "Activate License") {
@@ -56,7 +56,7 @@ async function ensurePro(featureName: string): Promise<boolean> {
     const after = await licenseManager.checkStatus(false);
     return after.isPro;
   }
-  if (choice === "Get Pro ($19)") {
+  if (choice === "Unlock Pro ($19)") {
     await vscode.env.openExternal(vscode.Uri.parse(creemCfg.checkoutUrl));
   }
   return false;
@@ -87,14 +87,27 @@ async function runActivateLicense(): Promise<void> {
   await refreshStatusBar();
 }
 
+async function openProCheckout(): Promise<void> {
+  const creemCfg = getCreemConfig();
+  await vscode.env.openExternal(vscode.Uri.parse(creemCfg.checkoutUrl));
+}
+
 async function refreshStatusBar(): Promise<void> {
   const status = await licenseManager.checkStatus(false);
-  if (lastAuditReport) {
-    statusBarItem.text = `$(table) Booktabs ${status.isPro ? "Pro" : "Free"} · ${lastAuditReport.score}/100`;
-    statusBarItem.tooltip = `${lastAuditReport.tablesFound} tables, ${lastAuditReport.counts.error} errors, ${lastAuditReport.counts.warning} warnings`;
+  if (status.isPro) {
+    statusBarItem.command = "booktabsStudio.auditWorkspaceTables";
+    if (lastAuditReport) {
+      statusBarItem.text = `$(table) Booktabs Pro · ${lastAuditReport.score}/100`;
+      statusBarItem.tooltip = `${lastAuditReport.tablesFound} tables, ${lastAuditReport.counts.error} errors, ${lastAuditReport.counts.warning} warnings`;
+    } else {
+      statusBarItem.text = "$(table) Booktabs Pro";
+      statusBarItem.tooltip = status.message;
+    }
   } else {
-    statusBarItem.text = `$(table) Booktabs ${status.isPro ? "Pro" : "Free"}`;
-    statusBarItem.tooltip = status.message;
+    // Visible, click-only entry. No startup popup.
+    statusBarItem.command = "booktabsStudio.unlockPro";
+    statusBarItem.text = "$(table) Booktabs Free · Unlock Pro ($19)";
+    statusBarItem.tooltip = "Unlock Booktabs Studio Pro ($19 one-time) on Creem";
   }
   statusBarItem.show();
 }
@@ -273,7 +286,7 @@ async function runExportAuditReport(): Promise<void> {
 export function activate(context: vscode.ExtensionContext): void {
   diagnosticCollection = vscode.languages.createDiagnosticCollection("booktabsStudio");
   statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 90);
-  statusBarItem.command = "booktabsStudio.auditWorkspaceTables";
+  statusBarItem.command = "booktabsStudio.unlockPro";
 
   licenseManager = new LicenseManager({
     secrets: context.secrets,
@@ -295,6 +308,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("booktabsStudio.auditWorkspaceTables", runWorkspaceAudit),
     vscode.commands.registerCommand("booktabsStudio.batchExportTables", runBatchExport),
     vscode.commands.registerCommand("booktabsStudio.exportAuditReport", runExportAuditReport),
+    vscode.commands.registerCommand("booktabsStudio.unlockPro", openProCheckout),
     vscode.commands.registerCommand("booktabsStudio.activateLicense", runActivateLicense),
     vscode.commands.registerCommand("booktabsStudio.checkLicenseStatus", async () => {
       const st = await licenseManager.checkStatus(true);

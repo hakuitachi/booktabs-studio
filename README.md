@@ -1,9 +1,17 @@
-![Booktabs Studio — CSV, Markdown & JSON to Publication-Grade LaTeX Tables](docs/images/01-cover.png)
-
-[![Open VSX Version](https://img.shields.io/open-vsx/v/draftledger/booktabs-studio?color=2563eb&label=Open%20VSX)](https://open-vsx.org/extension/draftledger/booktabs-studio)
-[![Open VSX Downloads](https://img.shields.io/open-vsx/dt/draftledger/booktabs-studio?color=059669&label=Installs)](https://open-vsx.org/extension/draftledger/booktabs-studio)
-
 # Booktabs Studio — Publication-Grade LaTeX Tables
+
+**CSV, Markdown, and JSON experiment logs → publication-grade `booktabs` LaTeX**, locally in VS Code & Cursor.
+
+**[Unlock Pro — $19 one-time](https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so)** · [Product page](https://draftledger.store/products/booktabs-studio) · [Privacy Policy](https://draftledger.store/privacy/booktabs-studio)
+
+![Booktabs Studio demo: CSV ablation results converted to a publication-grade booktabs and siunitx LaTeX table](https://raw.githubusercontent.com/hakuitachi/booktabs-studio/main/docs/images/01-cover.png)
+
+## Free vs. Pro
+
+| Feature | Free | Pro ($19 one-time) |
+|---|---|---|
+| CSV / TSV / Markdown / JSON → `booktabs` LaTeX, escaping, and `\hline` upgrade | Unlimited | Unlimited |
+| Ablation best / second-best highlighting, `siunitx` alignment, workspace audit, and batch export | — | Included |
 
 **100% local offline VS Code & Cursor extension** built for **NeurIPS, ICML, CVPR, and IEEE** papers. Turn CSV, TSV, Markdown, and JSON experiment logs into clean `booktabs` + `siunitx` LaTeX tables in one click — **zero table data or `.tex` content ever leaves your machine**.
 
@@ -17,9 +25,9 @@
 - **Workspace-Wide `.tex` Table Typography Audit**: Flags vertical rules `|`, legacy `\hline` / `\cline`, missing `\caption` or `\label`, bottom-placed table captions, inconsistent decimal places, unescaped `%` / `_`, and unscaled wide tables (≥8 columns).
 - **One-Click Batch Folder Export & Audit Reports**: Batch-converts a folder of CSV / Markdown / JSON logs into `tables/*.tex` files ready for `\input{tables/...}`, plus Markdown and JSON audit reports.
 
-- **Get Pro ($19 one-time, up to 3 devices)**: https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so
-- **Product Page**: https://draftledger.store/products/booktabs-studio
-- **Privacy Policy**: https://draftledger.store/privacy/booktabs-studio
+- **[Unlock Pro — $19 one-time](https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so)** (up to 3 devices)
+- **Product Page**: [draftledger.store/products/booktabs-studio](https://draftledger.store/products/booktabs-studio)
+- **Privacy Policy**: [draftledger.store/privacy/booktabs-studio](https://draftledger.store/privacy/booktabs-studio)
 
 ## Privacy & Security
 - **100% local offline table parsing, formatting, and auditing**.
