@@ -100,8 +100,14 @@ async function runActivateLicense(): Promise<void> {
 }
 
 const WALKTHROUGH_ID = "draftledger.booktabs-studio#booktabsStudioGettingStarted";
+const ONBOARDING_SEEN_KEY = "booktabsStudio.onboarding.seen";
+let showFirstInstallHint = false;
 
 async function openGettingStartedWalkthrough(): Promise<void> {
+  if (showFirstInstallHint) {
+    showFirstInstallHint = false;
+    await refreshStatusBar();
+  }
   await vscode.commands.executeCommand("workbench.action.openWalkthrough", WALKTHROUGH_ID, false);
 }
 
@@ -165,6 +171,11 @@ async function refreshStatusBar(): Promise<void> {
       statusBarItem.text = "$(table) Booktabs Pro";
       statusBarItem.tooltip = status.message;
     }
+  } else if (showFirstInstallHint) {
+    // Passive, one-time first-install entry in the status bar. No modal or toast.
+    statusBarItem.command = "booktabsStudio.openGettingStarted";
+    statusBarItem.text = "$(mortar-board) Booktabs: Quick Start";
+    statusBarItem.tooltip = "New to Booktabs Studio? Click to open the 4-step Getting Started guide.";
   } else {
     // Visible, click-only entry. No startup popup.
     statusBarItem.command = "booktabsStudio.unlockPro";
@@ -439,6 +450,10 @@ export function activate(context: vscode.ExtensionContext): void {
     })
   );
 
+  if (!context.globalState.get<boolean>(ONBOARDING_SEEN_KEY)) {
+    showFirstInstallHint = true;
+    void context.globalState.update(ONBOARDING_SEEN_KEY, true);
+  }
   void refreshStatusBar();
 }
 

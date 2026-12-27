@@ -2,7 +2,7 @@
   "name": "booktabs-studio",
   "displayName": "Booktabs Studio — LaTeX Table Generator & Formatter",
   "description": "Offline LaTeX table generator and formatter for academic papers (NeurIPS, ICML, CVPR, IEEE): convert CSV, TSV, Markdown, and JSON to booktabs + siunitx tabular with ablation highlighting and workspace table audit.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "publisher": "draftledger",
   "pricing": "Free",
   "license": "MIT",
