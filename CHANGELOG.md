@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 (2026-12-27)
+- Added a 4-step Getting Started walkthrough (open a table, first local conversion, Pro capabilities, Unlock Pro). It never opens on startup; use the Walkthrough panel or **Booktabs Studio: Open Getting Started Walkthrough**.
+- Free conversion output ends with one LaTeX comment line counting the ablation highlights and siunitx columns available in Pro, plus Unlock Pro ($19). Free result notices and Pro prompts quantify Pro-only items.
+- README links to draftledger.store and Creem carry `utm_source=github`. LICENSE holder is Draft & Ledger.
+
 ## 0.1.1 (2026-12-27)
 - README first screen now shows the demo image, a Free vs. Pro ($19 one-time) comparison, and a clickable Unlock Pro checkout link.
 - Command Palette and the Free status bar add a non-nagging **Unlock Pro ($19)** entry that opens the Creem checkout. License activation is unchanged.

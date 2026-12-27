@@ -1,8 +1,8 @@
 {
   "name": "booktabs-studio",
-  "displayName": "Booktabs Studio \u2014 Publication-Grade LaTeX Tables",
+  "displayName": "Booktabs Studio — Publication-Grade LaTeX Tables",
   "description": "100% local offline LaTeX table studio for NeurIPS, ICML, CVPR & IEEE papers: CSV/Markdown/JSON to booktabs + siunitx, ablation bold/underline auto-highlighting, workspace table audit & batch export.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "draftledger",
   "pricing": "Free",
   "license": "MIT",
@@ -78,6 +78,10 @@
       {
         "command": "booktabsStudio.deactivateLicense",
         "title": "Booktabs Studio: Deactivate Pro License on This Device"
+      },
+      {
+        "command": "booktabsStudio.openGettingStarted",
+        "title": "Booktabs Studio: Open Getting Started Walkthrough"
       }
     ],
     "configuration": {
@@ -133,7 +137,55 @@
           "group": "navigation"
         }
       ]
-    }
+    },
+    "walkthroughs": [
+      {
+        "id": "booktabsStudioGettingStarted",
+        "title": "Get Started with Booktabs Studio",
+        "description": "Turn a CSV, Markdown, or JSON experiment log into a publication-grade booktabs LaTeX table, locally.",
+        "steps": [
+          {
+            "id": "openTable",
+            "title": "Open or select a table",
+            "description": "Open a CSV, TSV, Markdown, JSON, or LaTeX table file. Select rows to convert only part of the file.\n[Open a File](command:workbench.action.files.openFile)",
+            "media": {
+              "markdown": "media/walkthrough/01-open-table.md"
+            }
+          },
+          {
+            "id": "firstConversion",
+            "title": "Run your first local conversion",
+            "description": "Convert the table to booktabs LaTeX, or format an existing LaTeX tabular.\n[Convert to booktabs](command:booktabsStudio.convertToBooktabs)\n[Format LaTeX Tabular](command:booktabsStudio.formatLatexTable)",
+            "media": {
+              "markdown": "media/walkthrough/02-first-conversion.md"
+            },
+            "completionEvents": [
+              "onCommand:booktabsStudio.convertToBooktabs",
+              "onCommand:booktabsStudio.formatLatexTable"
+            ]
+          },
+          {
+            "id": "proCapabilities",
+            "title": "Review Pro capabilities",
+            "description": "The free output ends with one line counting the ablation highlights and siunitx columns Pro would add, plus workspace audit and batch export.\n[Try Ablation Highlighting (Pro)](command:booktabsStudio.convertAblationPro)\n[Audit Workspace Tables (Pro)](command:booktabsStudio.auditWorkspaceTables)",
+            "media": {
+              "markdown": "media/walkthrough/03-pro-capabilities.md"
+            }
+          },
+          {
+            "id": "unlockPro",
+            "title": "Unlock Pro ($19 one-time)",
+            "description": "Open the Creem checkout, then enter the license key from Creem.\n[Unlock Pro ($19)](command:booktabsStudio.unlockPro)\n[Enter License Key](command:booktabsStudio.activateLicense)",
+            "media": {
+              "markdown": "media/walkthrough/04-unlock-pro.md"
+            },
+            "completionEvents": [
+              "onCommand:booktabsStudio.activateLicense"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "build": "node esbuild.mjs",

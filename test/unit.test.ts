@@ -5,6 +5,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 
 import { parseTable } from "../src/table/parser";
+import * as proFooter from "../src/table/proFooter";
 import { convertToBooktabs, inferColumnDirection, parseNumericCell } from "../src/table/converter";
 import { formatLatexTables } from "../src/table/formatter";
 import { auditTexContent, auditWorkspaceTables } from "../src/table/auditor";
@@ -405,7 +406,7 @@ test("8. Production defaults & zero network calls in table engine modules", () =
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
   assert.equal(pkg.publisher, "draftledger");
   assert.equal(pkg.name, "booktabs-studio");
-  assert.equal(pkg.version, "0.1.1");
+  assert.equal(pkg.version, "0.1.2");
   assert.equal(
     pkg.contributes.configuration.properties["booktabsStudio.dev.allowLocalTestLicense"].default,
     false
@@ -452,4 +453,120 @@ test("9. parseNumericCell handles signed, percent, and mean ± std formats accur
 
   assert.equal(parseNumericCell("N/A"), null);
   assert.equal(parseNumericCell("Ours (Full)"), null);
+});
+
+test("10. Walkthrough manifest: 4 steps, packaged media, real command links, no startup popup", () => {
+  const root = process.cwd();
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(root, "package.json"), "utf8"));
+  const walks = pkg.contributes.walkthroughs;
+  assert.ok(Array.isArray(walks) && walks.length === 1, "one walkthrough");
+  const w = walks[0];
+  assert.equal(w.id, "booktabsStudioGettingStarted");
+  assert.ok(w.steps.length >= 3 && w.steps.length <= 4, "3-4 steps");
+
+  const commandIds = new Set<string>(pkg.contributes.commands.map((c: { command: string }) => c.command));
+  const builtin = new Set(["workbench.action.files.openFile"]);
+  const ids = new Set<string>();
+  for (const step of w.steps) {
+    assert.ok(step.id && step.title && step.description, "step fields");
+    assert.ok(!ids.has(step.id), "unique step id");
+    ids.add(step.id);
+    assert.ok(step.media && typeof step.media.markdown === "string", "markdown media");
+    const mediaPath = path.resolve(root, step.media.markdown);
+    assert.ok(fs.existsSync(mediaPath), `${step.media.markdown} exists`);
+    const md = fs.readFileSync(mediaPath, "utf8");
+    for (const m of md.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
+      const img = path.resolve(path.dirname(mediaPath), m[1]);
+      assert.ok(fs.existsSync(img), `walkthrough image ${m[1]} exists`);
+    }
+    for (const m of step.description.matchAll(/\]\(command:([^)?\s]+)/g)) {
+      assert.ok(commandIds.has(m[1]) || builtin.has(m[1]), `command link ${m[1]} is registered`);
+    }
+  }
+  const allDesc = w.steps.map((s: { description: string }) => s.description).join("\n");
+  assert.match(allDesc, /command:booktabsStudio\.convertToBooktabs/);
+  assert.match(allDesc, /command:booktabsStudio\.unlockPro/);
+  assert.match(allDesc, /command:booktabsStudio\.activateLicense/);
+  assert.ok(commandIds.has("booktabsStudio.openGettingStarted"));
+
+  const ignore = fs.readFileSync(path.resolve(root, ".vscodeignore"), "utf8");
+  assert.doesNotMatch(ignore, /^\s*media/m, ".vscodeignore must not exclude media");
+  assert.doesNotMatch(ignore, /walkthrough/);
+
+  const extSrc = fs.readFileSync(path.resolve(root, "src/extension.ts"), "utf8");
+  const activateBody = extSrc.slice(extSrc.indexOf("export function activate"));
+  assert.doesNotMatch(activateBody, /openWalkthrough|openGettingStartedWalkthrough\(\)/);
+  assert.match(extSrc, /draftledger\.booktabs-studio#booktabsStudioGettingStarted/);
+  assert.ok(!pkg.activationEvents.some((e: string) => e === "*"), "no wildcard activation");
+});
+
+test("11. Quantified free footer and Pro prompts", async () => {
+  const {
+    countProOpportunities,
+    freeConversionFooter,
+    freeConversionNotice,
+    freeFormatNotice,
+    countVerticalRules,
+    auditGateMessage,
+    batchGateMessage,
+    ablationGateMessage,
+  } = proFooter;
+
+  const csv = [
+    "Method,Acc ↑,FID ↓",
+    "Baseline,88.1,18.4",
+    "Variant,91.0,14.2",
+    "Ours,94.2,10.7",
+  ].join("\n");
+  const parsed = parseTable(csv, { sourceName: "ablation.csv" });
+  const opp = countProOpportunities(parsed);
+  assert.equal(opp.ablationHighlights, 4);
+  assert.equal(opp.siunitxColumns, 2);
+
+  const footer = freeConversionFooter(opp);
+  assert.equal(footer.split("\n").length, 1);
+  assert.ok(footer.startsWith("% "), "footer is a LaTeX comment");
+  assert.match(footer, /4 more ablation highlights and 2 siunitx columns available in Pro/);
+  assert.match(footer, /Unlock Pro \(\$19\)/);
+
+  const notice = freeConversionNotice(3, 3, opp);
+  assert.match(notice, /4 more ablation highlights/);
+  assert.match(notice, /Unlock Pro \(\$19\)/);
+
+  const none = freeConversionFooter({ ablationHighlights: 0, siunitxColumns: 0 });
+  assert.match(none, /workspace audit and batch export available in Pro/);
+
+  const tex = String.raw`\begin{tabular}{|l|c|r|}
+\hline
+A & B & C \\
+\hline
+\end{tabular}`;
+  assert.equal(countVerticalRules(tex), 4);
+  assert.match(freeFormatNotice(1, 2, 4), /4 vertical rules can be flagged by the Pro workspace audit/);
+  assert.match(freeFormatNotice(1, 0, 0), /workspace audit and batch export available in Pro · Unlock Pro \(\$19\)/i);
+
+  assert.match(auditGateMessage(3, 7), /7 table issues in 3 tables available in Pro · Unlock Pro \(\$19\)/);
+  assert.match(auditGateMessage(1, 1), /1 table issue in 1 table available in Pro/);
+  assert.match(batchGateMessage(5), /5 table files in this workspace available in Pro/);
+  assert.match(ablationGateMessage(opp), /4 more ablation highlights/);
+
+  // Free conversion itself stays unchanged apart from the appended comment.
+  const free = convertToBooktabs(parsed, { ablationHighlight: false, useSiunitx: false });
+  assert.doesNotMatch(free.latex, /textbf|siunitx/);
+});
+
+test("12. LICENSE and public files carry no personal name, grant number, or email", () => {
+  const root = process.cwd();
+  const license = fs.readFileSync(path.resolve(root, "LICENSE"), "utf8");
+  assert.match(license, /Copyright \(c\) 2026 Draft & Ledger/);
+  const files = ["LICENSE", "README.md", "CHANGELOG.md", "package.json", "src/extension.ts", "src/table/proFooter.ts"];
+  for (const f of files) {
+    const text = fs.readFileSync(path.resolve(root, f), "utf8");
+    assert.doesNotMatch(text, /Xiang Li|52475125/i, `${f} personal data`);
+    assert.doesNotMatch(text, /[A-Za-z0-9._%+-]+@(gmail|qq|163|outlook|126)\.[a-z]+/i, `${f} personal email`);
+  }
+  const readme = fs.readFileSync(path.resolve(root, "README.md"), "utf8");
+  for (const m of readme.matchAll(/\]\((https:\/\/(?:www\.creem\.io|draftledger\.store)[^)]*)\)/g)) {
+    assert.match(m[1], /[?&]utm_source=github/, `${m[1]} has utm_source=github`);
+  }
 });

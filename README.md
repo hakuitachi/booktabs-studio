@@ -2,7 +2,7 @@
 
 **CSV, Markdown, and JSON experiment logs → publication-grade `booktabs` LaTeX**, locally in VS Code & Cursor.
 
-**[Unlock Pro — $19 one-time](https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so)** · [Product page](https://draftledger.store/products/booktabs-studio) · [Privacy Policy](https://draftledger.store/privacy/booktabs-studio)
+**[Unlock Pro — $19 one-time](https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so?utm_source=github)** · [Product page](https://draftledger.store/products/booktabs-studio?utm_source=github) · [Privacy Policy](https://draftledger.store/privacy/booktabs-studio?utm_source=github)
 
 ![Booktabs Studio demo: CSV ablation results converted to a publication-grade booktabs and siunitx LaTeX table](https://raw.githubusercontent.com/hakuitachi/booktabs-studio/main/docs/images/01-cover.png)
 
@@ -25,9 +25,9 @@
 - **Workspace-Wide `.tex` Table Typography Audit**: Flags vertical rules `|`, legacy `\hline` / `\cline`, missing `\caption` or `\label`, bottom-placed table captions, inconsistent decimal places, unescaped `%` / `_`, and unscaled wide tables (≥8 columns).
 - **One-Click Batch Folder Export & Audit Reports**: Batch-converts a folder of CSV / Markdown / JSON logs into `tables/*.tex` files ready for `\input{tables/...}`, plus Markdown and JSON audit reports.
 
-- **[Unlock Pro — $19 one-time](https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so)** (up to 3 devices)
-- **Product Page**: [draftledger.store/products/booktabs-studio](https://draftledger.store/products/booktabs-studio)
-- **Privacy Policy**: [draftledger.store/privacy/booktabs-studio](https://draftledger.store/privacy/booktabs-studio)
+- **[Unlock Pro — $19 one-time](https://www.creem.io/payment/prod_5mzvcxKSQvxVbeicZbp8so?utm_source=github)** (up to 3 devices)
+- **Product Page**: [draftledger.store/products/booktabs-studio](https://draftledger.store/products/booktabs-studio?utm_source=github)
+- **Privacy Policy**: [draftledger.store/privacy/booktabs-studio](https://draftledger.store/privacy/booktabs-studio?utm_source=github)
 
 ## Privacy & Security
 - **100% local offline table parsing, formatting, and auditing**.
