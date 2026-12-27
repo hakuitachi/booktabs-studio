@@ -186,11 +186,8 @@ async function refreshStatusBar(): Promise<void> {
 }
 
 async function convertActiveInput(proMode: boolean): Promise<void> {
-  const editor = vscode.window.activeTextEditor;
-  if (!editor) {
-    vscode.window.showWarningMessage("Open a CSV, TSV, Markdown, or JSON table file first.");
-    return;
-  }
+  const editor = await resolveTableEditor();
+  if (!editor) return;
 
   const selection = editor.selection;
   const raw = selection.isEmpty
@@ -395,6 +392,51 @@ async function runExportAuditReport(): Promise<void> {
   );
 }
 
+
+
+const WORKSPACE_EXCLUDE = "**/{node_modules,.git,dist,build,out,bundle,.venv,__pycache__,.next,target}/**";
+const IGNORED_TABLE_FILENAMES = new Set([
+  "package.json",
+  "package-lock.json",
+  "tsconfig.json",
+  "jsconfig.json",
+  "readme.md",
+  "changelog.md",
+  "license.md",
+  "contributing.md",
+  "code_of_conduct.md",
+  "security.md",
+]);
+
+function isSupportedTableFile(filePath: string): boolean {
+  const ext = path.extname(filePath).toLowerCase();
+  if (![".csv", ".tsv", ".md", ".json"].includes(ext)) return false;
+  return !IGNORED_TABLE_FILENAMES.has(path.basename(filePath).toLowerCase());
+}
+
+async function resolveTableEditor(): Promise<vscode.TextEditor | undefined> {
+  const active = vscode.window.activeTextEditor;
+  if (active && (!active.selection.isEmpty || isSupportedTableFile(active.document.fileName))) {
+    return active;
+  }
+  const found = await vscode.workspace.findFiles("**/*.{csv,tsv,md,json}", WORKSPACE_EXCLUDE, 50);
+  const candidates = found.filter((u) => isSupportedTableFile(u.fsPath));
+  if (candidates.length === 0) {
+    vscode.window.showWarningMessage("Booktabs Studio: No CSV, TSV, Markdown, or JSON table file found in workspace. Open one first.");
+    return undefined;
+  }
+  let targetUri = candidates[0];
+  if (candidates.length > 1) {
+    const picked = await vscode.window.showQuickPick(
+      candidates.map((u) => ({ label: vscode.workspace.asRelativePath(u), uri: u })),
+      { placeHolder: "Select a table file to convert with Booktabs Studio" }
+    );
+    if (!picked) return undefined;
+    targetUri = picked.uri;
+  }
+  const doc = await vscode.workspace.openTextDocument(targetUri);
+  return vscode.window.showTextDocument(doc, { preview: false });
+}
 
 async function openSiblingTool(
   extensionId: string,

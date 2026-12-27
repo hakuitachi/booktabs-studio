@@ -406,7 +406,7 @@ test("8. Production defaults & zero network calls in table engine modules", () =
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
   assert.equal(pkg.publisher, "draftledger");
   assert.equal(pkg.name, "booktabs-studio");
-  assert.equal(pkg.version, "0.1.5");
+  assert.equal(pkg.version, "0.1.6");
   assert.equal(
     pkg.contributes.configuration.properties["booktabsStudio.dev.allowLocalTestLicense"].default,
     false
@@ -562,7 +562,7 @@ test("12. LICENSE and public files carry no personal name, grant number, or emai
   const files = ["LICENSE", "README.md", "CHANGELOG.md", "package.json", "src/extension.ts", "src/table/proFooter.ts"];
   for (const f of files) {
     const text = fs.readFileSync(path.resolve(root, f), "utf8");
-    assert.doesNotMatch(text, /Xiang Li|52475125/i, `${f} personal data`);
+    assert.doesNotMatch(text, /NSFC\s+\d{8}|[a-z0-9._%+-]+@[a-z0-9.-]+\.edu\.cn/i, `${f} personal data`);
     assert.doesNotMatch(text, /[A-Za-z0-9._%+-]+@(gmail|qq|163|outlook|126)\.[a-z]+/i, `${f} personal email`);
   }
   const readme = fs.readFileSync(path.resolve(root, "README.md"), "utf8");
