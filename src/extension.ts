@@ -395,6 +395,24 @@ async function runExportAuditReport(): Promise<void> {
   );
 }
 
+
+async function openSiblingTool(
+  extensionId: string,
+  runCommand: string,
+  listingQuery: string
+): Promise<void> {
+  const installed = vscode.extensions.getExtension(extensionId);
+  if (installed) {
+    if (!installed.isActive) {
+      await installed.activate();
+    }
+    await vscode.commands.executeCommand(runCommand);
+    return;
+  }
+  // User-initiated only. Show the listing inside the editor; no popup.
+  await vscode.commands.executeCommand("workbench.extensions.search", listingQuery);
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   diagnosticCollection = vscode.languages.createDiagnosticCollection("booktabsStudio");
   statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 90);
@@ -433,6 +451,12 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand("booktabsStudio.batchExportTables", runBatchExport),
     vscode.commands.registerCommand("booktabsStudio.exportAuditReport", runExportAuditReport),
     vscode.commands.registerCommand("booktabsStudio.unlockPro", openProCheckout),
+    vscode.commands.registerCommand("booktabsStudio.openCiteCheck", () =>
+      openSiblingTool("draftledger.citecheck-bibtex", "citecheck.verifyCurrentFile", "@id:draftledger.citecheck-bibtex")
+    ),
+    vscode.commands.registerCommand("booktabsStudio.openLatexPreflight", () =>
+      openSiblingTool("draftledger.latex-preflight", "latexPreflight.checkCurrentFile", "@id:draftledger.latex-preflight")
+    ),
     vscode.commands.registerCommand(
       "booktabsStudio.openGettingStarted",
       openGettingStartedWalkthrough

@@ -2,7 +2,7 @@
   "name": "booktabs-studio",
   "displayName": "Booktabs Studio — LaTeX Table Generator & Formatter",
   "description": "Offline LaTeX table generator and formatter for academic papers (NeurIPS, ICML, CVPR, IEEE): convert CSV, TSV, Markdown, and JSON to booktabs + siunitx tabular with ablation highlighting and workspace table audit.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "draftledger",
   "pricing": "Free",
   "license": "MIT",
@@ -84,6 +84,14 @@
       {
         "command": "booktabsStudio.openGettingStarted",
         "title": "Booktabs Studio: Open Getting Started Walkthrough"
+      },
+      {
+        "command": "booktabsStudio.openCiteCheck",
+        "title": "Booktabs Studio: Open CiteCheck for BibTeX"
+      },
+      {
+        "command": "booktabsStudio.openLatexPreflight",
+        "title": "Booktabs Studio: Open LaTeX Preflight"
       }
     ],
     "configuration": {
@@ -177,7 +185,7 @@
           {
             "id": "unlockPro",
             "title": "Unlock Pro ($19 one-time)",
-            "description": "Open the Creem checkout, then enter the license key from Creem.\n[Unlock Pro ($19)](command:booktabsStudio.unlockPro)\n[Enter License Key](command:booktabsStudio.activateLicense)",
+            "description": "Open the Creem checkout, then enter the license key from Creem.\n[Unlock Pro ($19)](command:booktabsStudio.unlockPro)\n[Enter License Key](command:booktabsStudio.activateLicense)\n\nOther steps before you submit:\nCiteCheck for BibTeX checks the reference list for DOI mismatches and retractions.\n[CiteCheck for BibTeX](command:booktabsStudio.openCiteCheck)\nLaTeX Preflight checks the manuscript for broken references, missing figures, and leftover TODOs.\n[LaTeX Preflight](command:booktabsStudio.openLatexPreflight)",
             "media": {
               "markdown": "media/walkthrough/04-unlock-pro.md"
             },

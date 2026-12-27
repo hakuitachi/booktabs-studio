@@ -32,3 +32,10 @@
 ## Privacy & Security
 - **100% local offline table parsing, formatting, and auditing**.
 - Network access occurs **only** if you activate a Pro license key via Creem's public client license API (`/v1/client/licenses/*`, no bundled API key, 24h cache, 7-day offline grace period).
+
+## Other steps before you submit
+
+Booktabs Studio covers the results tables. Two companion extensions cover the other submission steps. They are separate installs.
+
+- [CiteCheck for BibTeX](https://open-vsx.org/extension/draftledger/citecheck-bibtex?utm_source=github) checks the reference list for DOI mismatches, hallucinated entries, and retractions.
+- [LaTeX Preflight](https://open-vsx.org/extension/draftledger/latex-preflight?utm_source=github) checks the manuscript for broken cross-references, missing figures, and leftover TODOs.
