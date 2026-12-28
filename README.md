@@ -34,6 +34,10 @@
 - **100% local offline table parsing, formatting, and auditing**.
 - Network access occurs **only** if you activate a Pro license key via Creem's public client license API (`/v1/client/licenses/*`, no bundled API key, 24h cache, 7-day offline grace period).
 
+## Demo
+
+A short walkthrough that turns a CSV results table into booktabs LaTeX: [Booktabs Studio demo](https://github.com/microsoft/vscode-discussions/discussions/3231).
+
 ## Other steps before you submit
 
 Booktabs Studio covers the results tables. Two companion extensions cover the other submission steps. They are separate installs.
