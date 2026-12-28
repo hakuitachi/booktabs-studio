@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8 (2026-12-28)
+
+- README links the demo published on 2026-12-28: turning a CSV results table into booktabs LaTeX.
+- README adds installation instructions: Open VSX for Cursor, VSCodium, and Windsurf, and installing the current VSIX from Open VSX in VS Code.
+
 ## 0.1.7 (2026-12-27)
 
 - Free conversion still has no row or column limit. The free result notice and footer now say the full table was converted, and describe Pro extras as ablation highlights and siunitx alignment rather than wording that could be read as withheld rows or columns.
