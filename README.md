@@ -16,6 +16,23 @@
 
 **100% local offline VS Code & Cursor extension** built for **NeurIPS, ICML, CVPR, and IEEE** papers. Turn CSV, TSV, Markdown, and JSON experiment logs into clean `booktabs` + `siunitx` LaTeX tables in one click — **zero table data or `.tex` content ever leaves your machine**.
 
+## Install
+
+### From Open VSX (Cursor, VSCodium, Windsurf, and other editors that use Open VSX)
+
+Booktabs Studio is published on [Open VSX](https://open-vsx.org/extension/draftledger/booktabs-studio):
+
+1. Open the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`).
+2. Search for **Booktabs Studio** or `draftledger.booktabs-studio`, and click **Install**.
+
+### From a .vsix file (VS Code)
+
+VS Code installs extensions from the Microsoft Marketplace, where Booktabs Studio is not listed. Install the current `.vsix` from Open VSX instead:
+
+1. Open the [Open VSX listing](https://open-vsx.org/extension/draftledger/booktabs-studio) and download the `.vsix` file of the latest version.
+2. In VS Code, open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`), run `Extensions: Install from VSIX...`, and select the downloaded file.
+3. Or run `code --install-extension <downloaded-file>.vsix` in a terminal.
+
 ## Free Core (Unlimited Single-Table Workflow)
 - **CSV / TSV / Markdown / JSON → `booktabs` LaTeX**: Generates `\toprule`, `\midrule`, `\bottomrule`, top-captioned `table` / `table*` environments, and automatic LaTeX special-character escaping (`%`, `_`, `&`, `#`, `↑`, `↓`, `±`).
 - **Real-Time LaTeX `tabular` Formatter**: Aligns `&` column delimiters vertically and optionally upgrades legacy `\hline` rules to `\toprule` / `\midrule` / `\bottomrule`.
